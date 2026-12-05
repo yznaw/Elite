@@ -130,16 +130,23 @@ function buildPaymentRequest(opts) {
   // ── Signed params ──────────────────────────────────────────────────────────
   // Use only the required request fields. Sadad's guide signs this core object
   // first, then appends productdetail[...] fields to the submitted form.
-  const params = {
+  const unsignedParams = {
     CALLBACK_URL : opts.callbackUrl,
     EMAIL        : opts.customer.email,
     MOBILE_NO    : normalisePhone(opts.customer.phone),
     ORDER_ID     : sadadOrderId,
+    SADAD_WEBCHECKOUT_PAGE_LANGUAGE: 'ENG',
     TXN_AMOUNT   : Number(opts.amount).toFixed(2),
+    VERSION      : '1.1',
     WEBSITE      : website,
     merchant_id  : merchantId,
     txnDate,
   };
+  // Match Sadad's working sample: sort the submitted fields, sign the sorted
+  // values prefixed by the secret (without separators), then append signature.
+  const params = Object.fromEntries(
+    Object.keys(unsignedParams).sort().map((key) => [key, unsignedParams[key]]),
+  );
   params.signature = generateSignature(params, secretKey);
 
   // Product details are sent as bracket-notation form fields, but are not part
