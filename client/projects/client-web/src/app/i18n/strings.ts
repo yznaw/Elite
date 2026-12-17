@@ -6,6 +6,18 @@
 export type Locale = 'en' | 'ar';
 
 const EN = {
+  "tracking.title": "Your deliveries",
+  "tracking.processing": "Preparing",
+  "tracking.shipped": "In transit",
+  "tracking.delivered": "Delivered",
+  "tracking.cancelled": "Cancelled",
+  "tracking.returned": "Returned",
+  "tracking.open": "Track delivery",
+  "tracking.error": "Delivery updates are temporarily unavailable. We will retry shortly.",
+
+  "checkout.delivery.parcel": "Delivery",
+  "checkout.delivery.reviewChanged": "Stock or delivery details changed. Review the updated delivery cost, then continue to payment.",
+
   // ─────────────────────────────────────────────────────────────────────
   //  Brand
   // ─────────────────────────────────────────────────────────────────────
@@ -357,6 +369,7 @@ const EN = {
   'checkout.field.lastName': 'Last Name',
   'checkout.field.email': 'Email Address',
   'checkout.field.phone': 'Phone Number',
+  'checkout.field.phoneCountry': 'Phone country code',
   'checkout.field.address': 'Address',
   'checkout.field.zone': 'Zone #',
   'checkout.field.street': 'Street #',
@@ -371,7 +384,7 @@ const EN = {
   'checkout.validation.firstName': 'Enter a valid first name using at least 2 letters.',
   'checkout.validation.lastName': 'Enter a valid last name using at least 2 letters.',
   'checkout.validation.email': 'Enter a valid email address, such as name@example.com.',
-  'checkout.validation.phone': 'Enter a valid Qatar phone number, such as +974 5555 5555.',
+  'checkout.validation.phone': 'Enter your phone number.',
   'checkout.validation.zone': 'Enter the delivery zone.',
   'checkout.validation.street': 'Enter the street number.',
   'checkout.validation.building': 'Enter the building number.',
@@ -556,6 +569,18 @@ const EN = {
 } as const;
 
 const AR: Record<keyof typeof EN, string> = {
+  "tracking.title": "شحناتك",
+  "tracking.processing": "قيد التجهيز",
+  "tracking.shipped": "في الطريق",
+  "tracking.delivered": "تم التوصيل",
+  "tracking.cancelled": "ملغاة",
+  "tracking.returned": "مرتجعة",
+  "tracking.open": "تتبع الشحنة",
+  "tracking.error": "تحديثات التوصيل غير متاحة مؤقتاً. سنعيد المحاولة قريباً.",
+
+  "checkout.delivery.parcel": "الشحنة",
+  "checkout.delivery.reviewChanged": "تغير المخزون أو تفاصيل التوصيل. راجع رسوم التوصيل المحدثة ثم تابع الدفع.",
+
   // Brand
   'brand.name': 'إيليت',
   'brand.tagline': 'تصميم قطري، صناعة إيطالية',
@@ -878,6 +903,7 @@ const AR: Record<keyof typeof EN, string> = {
   'checkout.field.lastName': 'اسم العائلة',
   'checkout.field.email': 'البريد الإلكتروني',
   'checkout.field.phone': 'رقم الهاتف',
+  'checkout.field.phoneCountry': 'رمز دولة الهاتف',
   'checkout.field.address': 'العنوان ',
   'checkout.field.zone': 'المنطقة #',
   'checkout.field.street': 'الشارع #',
@@ -892,7 +918,7 @@ const AR: Record<keyof typeof EN, string> = {
   'checkout.validation.firstName': 'أدخل اسمًا أول صحيحًا مكوّنًا من حرفين على الأقل.',
   'checkout.validation.lastName': 'أدخل اسم عائلة صحيحًا مكوّنًا من حرفين على الأقل.',
   'checkout.validation.email': 'أدخل بريدًا إلكترونيًا صحيحًا، مثل name@example.com.',
-  'checkout.validation.phone': 'أدخل رقم هاتف قطري صحيحًا، مثل ‎+974 5555 5555.',
+  'checkout.validation.phone': 'أدخل رقم هاتفك.',
   'checkout.validation.zone': 'أدخل منطقة التوصيل.',
   'checkout.validation.street': 'أدخل رقم الشارع.',
   'checkout.validation.building': 'أدخل رقم المبنى.',

@@ -145,13 +145,13 @@ import { Order, QAR } from '../../models';
                 @if (r.needsApproval) {
                   <ap-pill kind="gold">{{ t('orders.awaitingApproval') }}</ap-pill>
                 } @else {
-                  <ap-pill [kind]="fulfillmentPill(r.fulfillment).kind">{{ t(fulfillmentPill(r.fulfillment).labelKey) }}</ap-pill>
+                  <ap-pill [kind]="fulfillmentPill(r.fulfillment).kind">{{ r.deliveryProgress ? t('fulfillment.' + r.deliveryProgress.label) : t(fulfillmentPill(r.fulfillment).labelKey) }}</ap-pill>
                 }
               </ng-template>
               <ng-template apCellTpl="actions" let-r>
                 <div class="row gap-sm" style="justify-content:flex-end;">
                   <button class="btn btn-ghost btn-sm" (click)="$event.stopPropagation(); openOrder(r)">{{ t('common.view') }}</button>
-                  @if (r.fulfillment === 'awaiting' || r.fulfillment === 'processing') {
+                  @if (!r.automaticFulfillment && (r.fulfillment === 'awaiting' || r.fulfillment === 'processing')) {
                     <button class="btn btn-outline btn-sm" [disabled]="fulfillingId() === r.id"
                       (click)="$event.stopPropagation(); markFulfilled(r)">
                       @if (fulfillingId() === r.id) {
@@ -201,7 +201,7 @@ import { Order, QAR } from '../../models';
                   @if (o.needsApproval) {
                     <ap-pill kind="gold">{{ t('orders.awaitingApproval') }}</ap-pill>
                   } @else {
-                    <ap-pill [kind]="fulfillmentPill(o.fulfillment).kind">{{ t(fulfillmentPill(o.fulfillment).labelKey) }}</ap-pill>
+                    <ap-pill [kind]="fulfillmentPill(o.fulfillment).kind">{{ o.deliveryProgress ? t('fulfillment.' + o.deliveryProgress.label) : t(fulfillmentPill(o.fulfillment).labelKey) }}</ap-pill>
                   }
                   <ap-pill [kind]="paymentPill(o.payment).kind">{{ t(paymentPill(o.payment).labelKey) }}</ap-pill>
                   @if (isStalePayment(o)) {
@@ -378,10 +378,25 @@ export class OrdersComponent implements OnInit, OnDestroy {
           this.active.set({
             ...active,
             ...updated,
+            // Summary responses may omit shipments or carry an empty legacy
+            // placeholder. Only a full order response can replace this list.
+            deliveries: active.deliveries,
             items: active.items.length ? active.items : updated.items,
             timeline: active.timeline?.length ? active.timeline : updated.timeline,
             notes: active.notes?.length ? active.notes : updated.notes,
           });
+        }
+        // Keep shipment booking/tracking and drawer history current, including
+        // when the open order is outside the filtered list. Retain the last
+        // detail payload if this background request fails.
+        const current = this.active();
+        if (current) {
+          try {
+            const full = await this.ordersApi.get(current.id);
+            if (this.active() === current) this.active.set(full);
+          } catch {
+            // The next poll can retry without clearing the open drawer.
+          }
         }
       }
     } catch {
@@ -464,7 +479,7 @@ export class OrdersComponent implements OnInit, OnDestroy {
     void this.ordersApi.get(o.id)
       .then((full) => {
         this._ordersSignal.update((all) => all.map((x) => (x.id === full.id ? { ...x, ...full } : x)));
-        this.active.set(full);
+        if (this.active()?.id === o.id) this.active.set(full);
       })
       .catch(() => {
         // The interceptor's generic toast does not name the order, and without
